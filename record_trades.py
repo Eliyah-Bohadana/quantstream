@@ -1,6 +1,7 @@
 import json
 import csv
 import websocket
+import os
 
 url = "wss://ws-feed.exchange.coinbase.com"
 ws = websocket.create_connection(url)
@@ -12,10 +13,13 @@ subscribe = {
 }
 ws.send(json.dumps(subscribe))
 
-# open (or create) a file to append trades into
+# Check this BEFORE opening the file:
+file_is_new = not os.path.exists("trades.csv")
+
 file = open("trades.csv", "a", newline="")
 writer = csv.writer(file)
-writer.writerow(["time", "side", "price", "size"])  # column headers
+if file_is_new:
+    writer.writerow(["time", "side", "price", "size"])
 
 while True:
     message = ws.recv()
